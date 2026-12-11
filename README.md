@@ -1,0 +1,48 @@
+# Real-vs-Complex Schmidt-Number Separation on $4\otimes 4$ PPT Bound-Entangled States and Exact Collapse of Low-Level Ancilla-DPS Relaxations
+
+Standalone preprint, exact rational certificates, and zero-float Python/SymPy verifier for:
+
+> **Real-vs-Complex Schmidt-Number Separation on $4\otimes 4$ PPT Bound-Entangled States and Exact Collapse of Low-Level Ancilla-DPS Relaxations**  
+> Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [`0009-0000-3310-5528`](https://orcid.org/0009-0000-3310-5528))
+
+## Main Results (100% Zero-Float Verified in ~11 Seconds)
+
+Note: The complex open problems $M_{\mathrm{PPT}}^{\mathbb{C}}(4,4)\in\{2,3\}$ (following Lee, `arXiv:2612.11228v2`) and $M_{\mathrm{PPT}}^{\mathbb{C}}(3,4)\in\{2,3\}$ remain open. This package establishes two unconditional exact theorems and one algebraic-geometric obstruction criterion:
+
+1. **Theorem 1 — Real-vs-Complex PPT Schmidt-Number Separation on $\mathbb{R}^4\otimes\mathbb{R}^4$:**
+   - Constructs an explicit integer-scaled, isospectral, strictly non-IPT birank-$(7,7)$ real PPT state $\rho_{\mathrm{exact}} = \frac{1}{64} R_{64}$ satisfying
+     $$\mathrm{SN}_{\mathbb{C}}(\rho_{\mathrm{exact}}) = 2 < 3 = \mathrm{SN}_{\mathbb{R}}(\rho_{\mathrm{exact}}),$$
+     establishing $M_{\mathrm{PPT}}^{\mathbb{R}}(4,4) \ge 3$.
+   - Certifies $\mathrm{SN}_{\mathbb{C}}(\rho_{\mathrm{exact}}) = 2$ via an exact 8-vector Gaussian-integer Schmidt-rank-$2$ decomposition and exact realignment trace norm $\|\mathcal{R}(\rho_{\mathrm{exact}})\|_1 = \frac{9}{8} > 1$.
+   - Certifies $\mathrm{SN}_{\mathbb{R}}(\rho_{\mathrm{exact}}) = 3$ via an explicit 8-vector real Schmidt-rank-$\le 3$ decomposition and an explicit $\mathrm{SO}(2)\times\mathrm{SO}(2)$-invariant real $2$-positive indecomposable map $\widetilde{\Phi}: M_4(\mathbb{R}) \to M_4(\mathbb{R})$ with Choi matrix $\widetilde{W} = W_{\mathrm{ex}} + \frac{1}{3}I_{16}$ and $\mathrm{Tr}(\widetilde{W}\rho_{\mathrm{exact}}) = -\frac{1}{6} < 0$.
+   - Proves real $2$-positivity of $\widetilde{\Phi}$ end-to-end with zero floats: exact $16$-variable block identity, $\mathrm{SO}(2)\times\mathrm{SO}(2)$ invariance and unitary-basis global gauge fixing, Schur parametrization on $\{\det(B)\neq 0\}$, all $4$ Sylvester leading principal minors of the $4\times 4$ Hessian $H_0$, exact zero-residual symbolic derivation of the $242$-term integer polynomial $P_{\mathrm{target}}$, pure-`Fraction` $LDL^T$ certification of all $8$ strictly positive-definite double-facial SOS Gram blocks ($44$ basis polynomials, global minimum pivot $> 69/100$), and topological density extension to all real rank-$\le 2$ matrices.
+   - Verifies that $\widetilde{\Phi}_{\mathbb{C}}$ is complex $1$-positive indecomposable yet not complex $2$-positive (attaining $-\frac{4}{3}$ on $W_{\mathrm{ex}}$ and $-1$ on $\widetilde{W}$ on an explicit complex rank-$2$ unit vector), and that neither the Breuer--Hall nor the Robertson map on $M_4(\mathbb{R})$ is real $2$-positive (both violated by $\frac{1}{\sqrt{2}}(|00\rangle+|22\rangle)$).
+
+2. **Theorem 2 — Exact Collapse of Low-Level Ancilla-DPS and Real Biquadratic SOS Relaxations:**
+   - **Level-1 PPT collapse (all $k\ge 1$):** Every complex PPT state admits the exact extension $\sigma = \frac{1}{k}\rho_{AB}\otimes I_{A'B'}$, completely resolving the open question of vom Ende, Khatri, and Denisov (`arXiv:2508.21348v2`, Sec. 3.3, Eq. (6)).
+   - **Real degree-$4$ biquadratic SOS threshold ($k=1$ vs. $k\ge 2$):** Fails to collapse at $k=1$ (explicitly witnessed by $W = \sigma_y\otimes\sigma_y$ on $\frac{1}{4}(I_4 - \sigma_y\otimes\sigma_y)$), yet collapses unconditionally for all $k\ge 2$ on all real PPT states (including non-IPT states) via the exact IPT extension $\sigma = \frac{1}{k-1}(\rho_{AB}\otimes A_k + \rho_{AB}^{T_B}\otimes A_k^{T_{B'}})$ with $A_k = I_{A'B'} - \frac{1}{k} F_{A'B'}$.
+   - **Level-2 ($T_{BB'}$-only) collapse at $k=2$:** Collapses unconditionally on all complex PPT states in arbitrary dimensions $(d_A,d_B)$ via an exact $U(2)$ Clebsch--Gordan construction with contraction weights $(0, 3, \sqrt{3}, \sqrt{3}, 1)$ and $X_{3/2} = X_{1/2,SS}$.
+
+3. **Proposition 3 and Conjecture 4 — Rank-$3$ Local-Projection Obstruction Framework:**
+   - Proves the exact real codimension count $48 - 2(r+s) > 16$ ($r+s\le 15$) on $\mathrm{Gr}(r,16)\times\mathrm{Gr}(s,16)$, the holomorphic reduction to $Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)\subset\mathrm{Gr}(2,4)$ ($r+s\le 13$), and the finite-dimensional degree-$5$ Pl\"ucker full-rank-$196$ criterion at birank $(6,6)$.
+   - Clearly frames transversality on the coupled PPT birank-$(r,s)$ subvariety $\mathcal{V}_{\mathrm{PPT}}(r,s)$ as an open conjecture (Conjecture 4) alongside corroborating numerical evidence and symmetric exceptions.
+
+## Quick Start (Zero-Float Exact Verification)
+
+Requires Python 3 and `sympy` (no `numpy`, `scipy`, or numerical SDP solvers are used anywhere in verification):
+
+```bash
+sha256sum -c SHA256SUMS.txt
+python3 -I verify_all.py
+```
+
+Expected runtime: **~11 seconds** on a single CPU core, verifying Theorems 1--2 and Proposition 3 end-to-end with zero floating-point operations.
+
+## Package Layout
+
+- `paper/main.tex`, `paper/main.pdf` — self-contained LaTeX preprint and compiled 14-page A4 PDF.
+- `verify_all.py` — self-contained zero-float exact rational and symbolic verifier (including the embedded 8-block double-facial rational SOS certificate).
+- `SHA256SUMS.txt` — SHA-256 integrity manifest.
+- `CITATION.cff`, `.zenodo.json` — citation and Zenodo archive metadata.
+- `LICENSE` — MIT License.
+- `RELEASE-GUIDE.md` — publication and archival checklist.
