@@ -2,8 +2,9 @@ cff-version: 1.2.0
 message: "If you use this preprint, exact rational certificate, or zero-float verifier, please cite this work as below."
 type: software
 title: "Real-vs-Complex Schmidt-Number Separation on 4x4 PPT Bound-Entangled States and Exact Collapse of Low-Level Ancilla-DPS Relaxations"
-version: 1.0.0
-date-released: 2026-12-10
+version: 1.1.0
+date-released: 2026-12-15
+doi: 10.5281/zenodo.25101117
 license: MIT
 repository-code: "https://github.com/xccElephant/real-ppt-schmidt-dps"
 authors:
