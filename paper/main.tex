@@ -10,6 +10,12 @@
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdfauthor={Chucheng Xiang},
+  pdftitle={Real-vs-Complex Schmidt-Number Separation on 4x4 PPT Bound-Entangled States and Exact Collapse of Low-Level Ancilla-DPS Relaxations},
+  pdfsubject={Quantum entanglement, Schmidt number, PPT bound entanglement, real 2-positive indecomposable maps, ancilla-DPS hierarchy},
+  pdfkeywords={quantum entanglement, Schmidt number, PPT bound entanglement, real Hilbert spaces, 2-positive indecomposable maps, ancilla-DPS hierarchy, sum-of-squares certificates}
+}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -53,7 +59,7 @@
 \title{\textbf{Real-vs-Complex Schmidt-Number Separation on $4\otimes 4$ PPT Bound-Entangled States and Exact Collapse of Low-Level Ancilla-DPS Relaxations}}
 
 \author{Chucheng Xiang\thanks{Email: \href{mailto:xcc2020@mail.ustc.edu.cn}{xcc2020@mail.ustc.edu.cn}; ORCID: \href{https://orcid.org/0009-0000-3310-5528}{0009-0000-3310-5528}.}}
-\date{December 15, 2026}
+\date{December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -106,7 +112,7 @@ establishing $M_{\PPT}^{\R}(4,4)\ge 3$ (thus attaining Schmidt number $3$ over $
 \item \textbf{Proposition~\ref{prop:gr24} and Conjecture~\ref{conj:rank3} (Holomorphic $\Gr(2,4)$ Obstruction Against Rank-$3$ Local Projections):} Examining the rank-$3$ local-projection route discussed by Lee \cite[Sec.~VII]{Lee2026}, we prove that any admissible product vector in a rank-$3$ local projection of a $4\otimes 4$ PPT state $\rho$ yields a common point $W\in Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)\subset\Gr(2,4)$ of two determinantal subvarieties of expected complex codimensions $9-r$ and $9-s$ (overdetermined whenever $r+s\le 13$), and we derive a finite-dimensional degree-$5$ Pl\"ucker rank-$196$ criterion certifying emptiness on all of $\Gr(2,4)$ at birank $(6,6)$. Because global transversality on the coupled PPT birank-$(r,s)$ subvariety remains unproved and symmetric exceptions (including $\rho_{\mathrm{exact}}$) exist, we rigorously separate Proposition~\ref{prop:gr24} from Conjecture~\ref{conj:rank3} and document the corroborating numerical evidence.
 \end{enumerate}
 
-All symbolic derivations and exact rational certificates are verified end-to-end with zero floating-point operations by the standalone companion script \texttt{verify\_all.py} (runtime $\approx 11\text{ s}$ using Python standard library and SymPy).
+All exact symbolic derivations and rational certificates (Theorems~\ref{thm:real-sep} and~\ref{thm:dps-collapse}, together with the Grassmannian Hilbert-function, $\mathrm{GL}(2,\C)$ Pl\"ucker homogeneity, and exact example checks for Section~\ref{sec:obstruction}) are verified end-to-end with zero floating-point operations by the standalone companion script \texttt{verify\_all.py} (runtime $\approx 11\text{ s}$ using Python standard library and SymPy, with unconditional runtime checks under both \texttt{python3 -I} and \texttt{python3 -O}).
 
 % =============================================================================
 \section{Preliminaries and Conventions}
@@ -172,7 +178,7 @@ and $\widetilde{\Phi}(X) := \Phi_{\widetilde{W}}(X) = \Phi_{W_{\mathrm{ex}}}(X) 
 \label{thm:real-sep}
 Let $\rho_{\mathrm{exact}} = \frac{1}{64}R_{64}$ and $\widetilde{W} = W_{\mathrm{ex}}+\frac{1}{3}I_{16}$ be as in \eqref{eq:R64-blocks}--\eqref{eq:Wtilde}. Then:
 \begin{enumerate}
-\item \textbf{Isospectral non-IPT birank-$(7,7)$ PPT state:} $\rho_{\mathrm{exact}}\in\mathcal{D}(\R^4\otimes\R^4)$ is strictly PPT ($\rho_{\mathrm{exact}}\succeq 0$, $\rho_{\mathrm{exact}}^{T_B}\succeq 0$) with exact birank $(7,7)$, $\rho_{\mathrm{exact}}^{T_B}\neq\rho_{\mathrm{exact}}$, and identical exact spectra
+\item \textbf{Isospectral non-IPT birank-$(7,7)$ PPT state:} $\rho_{\mathrm{exact}}\in\mathcal{D}(\R^4\otimes\R^4)$ is PPT ($\rho_{\mathrm{exact}}\succeq 0$, $\rho_{\mathrm{exact}}^{T_B}\succeq 0$) and non-IPT ($\rho_{\mathrm{exact}}^{T_B}\neq\rho_{\mathrm{exact}}$) with exact birank $(7,7)$ and identical exact spectra
 \[
 \operatorname{spec}(\rho_{\mathrm{exact}}) = \operatorname{spec}(\rho_{\mathrm{exact}}^{T_B}) = \left(\frac{12}{64},\; \left(\frac{10}{64}\right)^{\!\times 4},\; \left(\frac{6}{64}\right)^{\!\times 2},\; 0^{\times 9}\right).
 \]
@@ -306,7 +312,7 @@ The two disjoint $2\times 2$ subblocks on $\{0,3\}$ and $\{1,2\}$ each have dete
 
 \begin{table}[t]
 \centering
-\caption{Exact rational double-facial SOS certificate blocks for $P_{\mathrm{target}}$ in Theorem~\ref{thm:real-sep}. All $8$ Gram blocks are certified strictly positive definite by pure-\texttt{Fraction} $LDL^T$ factorization in \texttt{verify\_all.py}.}
+\caption{Exact rational double-facial SOS certificate blocks for $P_{\mathrm{target}}$ in Theorem~\ref{thm:real-sep}. All $8$ Gram blocks are certified strictly positive definite by pure-\texttt{Fraction} $LDL^T$ factorization in \texttt{verify\_all.py}; the four-decimal pivot entries are rounded display summaries of exact rational numbers.}
 \label{tab:sos-blocks}
 \begin{tabular}{@{}lccr@{}}
 \toprule
@@ -450,29 +456,33 @@ Let $\rho$ be a $4\otimes 4$ PPT state with $V_1 := \ran(\rho)\subseteq\C^4\otim
 \label{prop:gr24}
 Let $\rho$ be a $4\otimes 4$ PPT state of birank $(r,s)$ with $r,s\ge 5$.
 \begin{enumerate}
-\item \textbf{Real codimension on $\Gr(r,16)\times\Gr(s,16)$:} For an independent pair $(V_1,V_2)\in\Gr(r,16)\times\Gr(s,16)$ with $r,s\le 11$, the system \eqref{eq:adm-prod} imposes expected real codimension $48 - 2(r+s)$ inside the $16$-real-dimensional compact manifold $\mathcal{M} = \{([n],[v],[b])\in\CP^3\times\CP^3\times\CP^3 : v\perp n\}$, which is strictly overdetermined whenever $r+s\le 15$.
+\item \textbf{Real codimension on $\Gr(r,16)\times\Gr(s,16)$:} For a generic independent pair $(V_1,V_2)\in\Gr(r,16)\times\Gr(s,16)$ with $r,s\le 11$, the system \eqref{eq:adm-prod} has expected real codimension $48 - 2(r+s)$ inside the $16$-real-dimensional compact manifold $\mathcal{M} = \{([n],[v],[b])\in\CP^3\times\CP^3\times\CP^3 : v\perp n\}$, which is strictly overdetermined whenever $r+s\le 15$.
 \item \textbf{Holomorphic Grassmannian reduction:} For every $n\in\C^4\setminus\{0\}$, $\rho_n\neq 0$. Moreover, if \eqref{eq:adm-prod} admits a solution $(n,v,b,c_1,c_2)$, then the $2$-plane $W := \Span_{\C}(n,v)\in\Gr(2,4)$ lies in the complex algebraic intersection
 \[
 Z_1^{(A)}(\rho) \cap Z_2^{(A)}(\rho) \subset \Gr(2,4), \qquad Z_i^{(A)}(\rho) := \bigl\{W\in\Gr(2,4) : V_i \cap (W\otimes\C^4) \neq \{0\}\bigr\}.
 \]
-For $r,s\le 8$, $Z_1^{(A)}$ and $Z_2^{(A)}$ have expected complex codimensions $9-r$ and $9-s$ inside $\Gr(2,4)$ ($\dim_{\C}=4$), so $Z_1^{(A)}\cap Z_2^{(A)}$ is expected to be empty whenever $r+s\le 13$.
+For $r,s\le 8$, $Z_1^{(A)}(\rho)$ and $Z_2^{(A)}(\rho)$ are determinantal loci inside $\Gr(2,4)$ ($\dim_{\C}=4$) of expected complex codimensions $9-r$ and $9-s$, respectively (every nonempty irreducible component has codimension at most $9-r$, resp.\ $9-s$, with equality generically and strictly smaller codimension possible for special subspaces), so $Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)$ is expected to be empty whenever $r+s\le 13$.
 \item \textbf{Degree-$5$ Pl\"ucker criterion at birank $(6,6)$:} Let $r=s=6$, and let $K_1,K_2\in\C^{10\times 16}$ have rows spanning $V_1^\perp,V_2^\perp$. For $W=\Span(n,v)$, form the $10\times 8$ matrices $M_i(n,v) := [K_i(n\otimes I_4),\; K_i(v\otimes I_4)]$. Each of the $90$ maximal $8\times 8$ minors ($45$ from $M_1$, $45$ from $M_2$) is a homogeneous degree-$4$ section in $H^0(\Gr(2,4),\mathcal{O}(4))$ ($\dim = 105$). Multiplying these $90$ minors by the $6$ Pl\"ucker coordinates $p_{ij}=n_i v_j - n_j v_i$ yields $540$ sections in $H^0(\Gr(2,4),\mathcal{O}(5))$ ($\dim = 196$). If these $540$ sections span all $196$ dimensions of $H^0(\Gr(2,4),\mathcal{O}(5))$ (equivalently, their evaluation matrix at some $196$ points of $\Gr(2,4)$ has rank $196$), then $Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho) = \emptyset$; consequently, every rank-$3$ local projection (and every rank-$3$ local SLOCC filter) on subsystem $A$ maps $\rho$ to a nonzero $3\otimes 4$ PPT edge state with zero admissible product vectors.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(1) Fixing $(n,v,b)\in\mathcal{M}$, eliminating $c_1\in\C^4$ from $v\otimes b + n\otimes c_1\in V_1$ requires $v\otimes b\in V_1 + (\C n\otimes\C^4)$, which has complex codimension $16 - \dim(V_1 + (\C n\otimes\C^4))\ge 12 - r$ (with equality generically for $r\le 11$, and larger codimension if $V_1\cap(\C n\otimes\C^4)\neq\{0\}$). Combining with $V_2$ gives real codimension at least $2((12-r)+(12-s)) = 48 - 2(r+s) > 16 \iff r+s\le 15$.
+(1) For a fixed $([n],[v],[b])\in\mathcal{M}$, eliminating $c_1\in\C^4$ from $v\otimes b + n\otimes c_1\in V_1$ requires $v\otimes b\in V_1 + (\C n\otimes\C^4)$. Since $\dim(V_1+(\C n\otimes\C^4))\le r+4$ (with equality generically for $r\le 11$, when $V_1\cap(\C n\otimes\C^4)=\{0\}$), this imposes $16 - \dim(V_1 + (\C n\otimes\C^4))\ge 12 - r$ complex linear conditions on $v\otimes b$ in $\C^{16}$ (generically $12-r$). Combining the analogous condition for $V_2$ gives expected real codimension $2((12-r)+(12-s)) = 48 - 2(r+s)$ inside $\mathcal{M}$ ($\dim_{\R}\mathcal{M}=16$) for a generic independent pair $(V_1,V_2)$, which exceeds $16$ if and only if $r+s\le 15$.
 
-(2) Since $\dim(\C n\otimes\C^4)=4 < 5\le r$, $V_1\not\subseteq\C n\otimes\C^4$, so $\rho_n\neq 0$. If \eqref{eq:adm-prod} holds with $v\in n^\perp\setminus\{0\}$ and $b\neq 0$, then $\psi_1 := \ket{v}\otimes\ket{b}+\ket{n}\otimes\ket{c_1}$ satisfies $(P_n\otimes I_4)\psi_1 = \ket{v}\otimes\ket{b}\neq 0$, so $\psi_1\in V_1\cap(W\otimes\C^4)\setminus\{0\}$; identically $\psi_2 := \ket{v}\otimes\ket{\bar{b}}+\ket{n}\otimes\ket{c_2}\in V_2\cap(W\otimes\C^4)\setminus\{0\}$. Thus $W\in Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)$. Since $\psi_i\in V_i\cap(W\otimes\C^4)\setminus\{0\}\iff\rank(M_i(n,v))\le 7$, the determinantal codimension of $Z_1^{(A)}$ in $\Gr(2,4)$ is $(16-r)-8+1 = 9-r$.
+(2) Since $\dim(\C n\otimes\C^4)=4 < 5\le r$, $V_1\not\subseteq\C n\otimes\C^4$, so $\rho_n\neq 0$. If \eqref{eq:adm-prod} holds with $v\in n^\perp\setminus\{0\}$ and $b\neq 0$, then $\psi_1 := \ket{v}\otimes\ket{b}+\ket{n}\otimes\ket{c_1}$ satisfies $(P_n\otimes I_4)\psi_1 = \ket{v}\otimes\ket{b}\neq 0$, so $\psi_1\in V_1\cap(W\otimes\C^4)\setminus\{0\}$; identically $\psi_2 := \ket{v}\otimes\ket{\bar{b}}+\ket{n}\otimes\ket{c_2}\in V_2\cap(W\otimes\C^4)\setminus\{0\}$. Thus $W\in Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)$. More generally, setting $d_1:=r$, $d_2:=s$, choosing $K_i\in\C^{(16-d_i)\times 16}$ with rows spanning $V_i^\perp$, and forming $M_i(n,v) := [K_i(n\otimes I_4),\; K_i(v\otimes I_4)]\in\C^{(16-d_i)\times 8}$ for any basis $(n,v)$ of $W\in\Gr(2,4)$, the linear isomorphism $(x,y)\mapsto \ket{n}\otimes\ket{x}+\ket{v}\otimes\ket{y}$ from $\C^8$ onto $W\otimes\C^4$ gives the existential equivalence
+\[
+\exists\,\phi\in V_i\cap(W\otimes\C^4)\setminus\{0\} \iff \ker M_i(n,v)\neq\{0\} \iff \rank\bigl(M_i(n,v)\bigr)\le 7.
+\]
+For $d_i\le 8$, $M_i(n,v)$ has $16-d_i\ge 8$ rows and $8$ columns, so $Z_i^{(A)}(\rho)$ is cut out by the maximal $8\times 8$ minors of $M_i(n,v)$ and therefore has expected (generic determinantal) complex codimension $(16-d_i)-8+1 = 9-d_i$ in $\Gr(2,4)$ (i.e., $9-r$ for $Z_1^{(A)}$ and $9-s$ for $Z_2^{(A)}$). Every nonempty irreducible component of $Z_i^{(A)}(\rho)$ has codimension at most $9-d_i$, and special subspaces need not attain $9-d_i$: for instance, if a $6$-dimensional subspace $V_1$ contains $\ket{0}\otimes\C^4$, then every $2$-plane $W\in\Gr(2,4)$ containing $\ket{0}$ lies in $Z_1^{(A)}(\rho)$ (as $K_1(\ket{0}\otimes I_4)=0$ forces $\rank M_1(\ket{0},v)\le 4\le 7$), yielding a Schubert component of codimension at most $2$ rather than $9-6=3$.
 
 (3) Under $G\in\mathrm{GL}(2,\C)$, $(n,v)\mapsto (n,v)G$ right-multiplies $M_i(n,v)$ by $G\otimes I_4$, multiplying every $8\times 8$ minor by $\det(G\otimes I_4) = (\det G)^4$. By the first fundamental theorem for $\mathrm{SL}(2,\C)$, every $8\times 8$ minor is a homogeneous degree-$4$ polynomial in the Pl\"ucker coordinates $p_{ij}$, i.e., an element of $H^0(\Gr(2,4),\mathcal{O}(4))$. Modulo the single Pl\"ucker quadric $p_{01}p_{23}-p_{02}p_{13}+p_{03}p_{12}=0$, the normal-form monomials of degree $d$ are those not divisible by $p_{01}p_{23}$, giving $\dim H^0(\Gr(2,4),\mathcal{O}(d)) = \binom{d+5}{5}-\binom{d+3}{5}$ ($105$ at $d=4$ and $196$ at $d=5$). If the $540$ degree-$5$ products span $H^0(\Gr(2,4),\mathcal{O}(5))$, then $p_{ij}^5\in I(Z_1^{(A)}) + I(Z_2^{(A)})$ on $\Gr(2,4)$ for all six pairs $(i,j)$. Any common point $W\in Z_1^{(A)}\cap Z_2^{(A)}$ would satisfy $p_{ij}(W)=0$ for all $(i,j)$, which is impossible. Finally, any rank-$3$ local filter $L_A\otimes I_4$ factors as $(G P_n)\otimes I_4$ for invertible $G:n^\perp\to\C^3$ and therefore preserves admissibility of product vectors.
 \end{proof}
 
 \begin{remark}[Why transversality on $\mathcal{V}_{\PPT}(r,s)$ remains open]
 \label{rem:transversality}
-Proposition~\ref{prop:gr24} does \emph{not} yet yield a proof that Lee's rank-$3$ projection route fails on a generic birank-$(r,s)$ PPT state, because $V_1=\ran(\rho)$ and $V_2=\ran(\rho^{T_B})$ are coupled by partial transposition rather than independent points of $\Gr(r,16)\times\Gr(s,16)$. Three concrete subtleties arise:
+Proposition~\ref{prop:gr24} does \emph{not} yet yield a proof that Lee's rank-$3$ projection route fails on a generic birank-$(r,s)$ PPT state, because $V_1=\ran(\rho)$ and $V_2=\ran(\rho^{T_B})$ are coupled by partial transposition rather than independent points of $\Gr(r,16)\times\Gr(s,16)$. Three concrete subtleties arise:\footnote{The floating-point numerical diagnostics summarized in items~(2)--(3) of Remark~\ref{rem:transversality} (and the exploratory real-seesaw searches noted in Section~\ref{sec:discussion}) are empirical observations motivating Conjecture~\ref{conj:rank3} and are \emph{not} replayed by the zero-float script \texttt{verify\_all.py}, which verifies only the exact symbolic and rational claims (for Section~\ref{sec:obstruction}, the Hilbert-function dimensions $105$ and $196$, the $\mathrm{GL}(2,\C)$ Pl\"ucker homogeneity identity, the explicit exact admissible product vector on $\rho_{\mathrm{exact}}$ in item~(1), and the coordinate-subspace codimension-drop example in the proof of Proposition~\ref{prop:gr24}(2)).}
 \begin{enumerate}
-\item \emph{Symmetric exceptions exist:} Theorem~\ref{thm:real-sep}'s own birank-$(7,7)$ state $\rho_{\mathrm{exact}}$ ($r+s=14\le 15$) admits exact admissible product vectors in rank-$3$ projections due to its block-disjoint structure (residual $\approx 6\times 10^{-32}$). Likewise, complements of structured $10$-state orthogonal product sets / UPBs (birank $(6,6)$) with repeated or coplanar factors on $A$ (or real factors on $B$) exhibit structural zeros in $Z_1\cap Z_2$.
+\item \emph{Symmetric exceptions exist:} Theorem~\ref{thm:real-sep}'s own birank-$(7,7)$ state $\rho_{\mathrm{exact}}$ ($r+s=14\le 15$) admits exact admissible product vectors in rank-$3$ projections due to its block-disjoint structure: for example, taking $n=\ket{0}$, $v=\ket{1}$, $b=-\ket{1}$, and $c_1=c_2=\ket{0}$ yields $\ket{v}\otimes\ket{b}+\ket{n}\otimes\ket{c_i}=\ket{00}-\ket{11}\in V_1\cap V_2$ (verified symbolically in \texttt{verify\_all.py}). Likewise, complements of structured $10$-state orthogonal product sets / UPBs (birank $(6,6)$) with repeated or coplanar factors on $A$ (or real factors on $B$) exhibit structural zeros in $Z_1\cap Z_2$.
 \item \emph{Non-transversality at birank $(6,6)$:} Numerically, generic complex birank-$(6,6)$ PPT states and complex chessboard birank-$(6,6)$ states pass the Proposition~\ref{prop:gr24}(3) criterion on \emph{both} subsystems $A$ and $B$ simultaneously (with $196/196$ full numerical rank and condition ratios $\sigma_{196}/\sigma_1 \approx 3\times 10^{-6}$ on $A$ and $1.4\times 10^{-7}$ on $B$). However, the birank-$(6,6)$ Schur-complement defining system $S((VV^\dagger)^{T_B})=0$ is non-transverse (Jacobian rank drops from $100$ to $80$ for general $(6,6)$ and from $50$ to $45\text{--}48$ for chessboard $(6,6)$), blocking standard Newton--Kantorovich existence certification around numerical witnesses.
 \item \emph{Smoothness at biranks $(7,7)$ and $(7,8)$:} At biranks $(7,7)$ and $(7,8)$, the Schur-complement Jacobian is full rank ($81/81$ and $64/64$), and $50$-start gauge-fixed Levenberg--Marquardt optimization strongly corroborates the $r+s=15$ vs.\ $16$ threshold (minimum admissible-product residuals $\sim 10^{-7}\text{--}10^{-6}$ with full Jacobian rank at $(7,8)$ versus exact isolated zeros $\sim 10^{-32}$ at $(8,8)$), but $r+s\in\{14,15\}$ exceeds the holomorphic threshold $r+s\le 13$, so global certification requires non-holomorphic optimization over the $16$-real-dimensional manifold $\mathcal{M}$.
 \end{enumerate}

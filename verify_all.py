@@ -8,11 +8,12 @@ Zero-Float Exact Rational & Symbolic Verifier for:
 
 This self-contained script uses ONLY Python standard library (`fractions`, `time`)
 and `sympy` exact rational / algebraic arithmetic (ZERO floating-point operations
-in any verification step, ZERO external solver calls) to verify every theorem,
-lemma, and example in the manuscript:
+in any verification step, ZERO external solver calls, and ZERO `assert`-only proof
+checks so `python3 -I` and `python3 -O` enforce every check identically) to verify
+the exact symbolic and rational claims in the manuscript:
 
   - Theorem 1 (Real vs. Complex PPT Schmidt-Number Separation on R^4 x R^4):
-      (1a) Exact PPT and birank (7, 7) of rho_exact = (1/64) R_64 via pure-Fraction LDL^T,
+      (1a) Exact PPT (non-IPT) and birank (7, 7) of rho_exact = (1/64) R_64 via pure-Fraction LDL^T,
            isospectrality charpoly(R_64) == charpoly(R_64^{T_B}), and non-IPT check.
       (1b) Exact 8-vector Gaussian-integer SR=2 decomposition (SN_C <= 2) and exact
            realignment trace norm ||R(rho_exact)||_1 = 9/8 > 1 (SN_C = 2).
@@ -43,16 +44,31 @@ lemma, and example in the manuscript:
            and exact verification of the explicit feasible solution on a general symbolic
            2x2 matrix rho2.
 
-  - Proposition 3 (Holomorphic Gr(2, 4) Rank-3 Local Projection Criterion):
-      (3a) Exact Plucker homogeneity degree-4 identity for 8x8 minors of M(n, v).
-      (3b) Exact Hilbert function dimensions dim H^0(Gr(2,4), O(4)) = 105 and
+  - Section 5 / Proposition 3 (Holomorphic Gr(2, 4) Rank-3 Local Projection Criterion):
+      (3a) Exact Hilbert function dimensions dim H^0(Gr(2,4), O(4)) = 105 and
            dim H^0(Gr(2,4), O(5)) = 196 via normal forms modulo the Plucker quadric.
+      (3b) Exact Plucker homogeneity degree-4 identity det(G x I_4) = (det G)^4.
+      (3c) Exact admissible product vector for the symmetric exception rho_exact
+           (|00> - |11> in V_1 cap V_2) and exact coordinate-subspace codimension-drop
+           example (6-dim V_1 containing |0> x C^4 => rank M_1(|0>, v) <= 4 <= 7).
+      Note: Floating-point numerical diagnostics reported in Remark 3(2)-(3) and
+      exploratory seesaw searches in Section 6(1) are NOT replayed by this script.
 """
 
 from fractions import Fraction
 import time
 import sympy as sp
 from sympy import Matrix, Rational, QQ, I as spI, sqrt as spsqrt
+
+
+class VerificationError(RuntimeError):
+    """Raised unconditionally when an exact verification check fails."""
+
+
+def require(condition, message):
+    """Unconditional proof-check guard (never stripped by python -O)."""
+    if not condition:
+        raise VerificationError(message)
 
 
 # =============================================================================
@@ -65,6 +81,8 @@ def exact_fraction_ldlt_psd(M_frac):
     Returns (is_psd: bool, rank: int, pivots: list[Fraction]).
     """
     n = len(M_frac)
+    if n == 0 or any(len(row) != n for row in M_frac):
+        return False, 0, []
     A = [[M_frac[i][j] for j in range(n)] for i in range(n)]
     # Verify exact symmetry first
     for i in range(n):
@@ -321,19 +339,19 @@ def verify_theorem1():
     R64_TB = partial_transpose_B_sym(R64, 4, 4)
 
     # 1a. Trace, PPT, birank (7,7), isospectrality, non-IPT
-    assert R64 == R64.T and R64_TB == R64_TB.T
-    assert R64.trace() == 64
-    assert R64 != R64_TB  # strictly non-IPT
+    require(R64 == R64.T and R64_TB == R64_TB.T, "R64 and R64^{T_B} must be symmetric")
+    require(R64.trace() == 64, f"Expected Tr(R64) == 64, got {R64.trace()}")
+    require(R64 != R64_TB, "R64 must be non-IPT")
     psd1, rk1, _ = exact_fraction_ldlt_psd(to_fraction_matrix(R64))
     psd2, rk2, _ = exact_fraction_ldlt_psd(to_fraction_matrix(R64_TB))
-    assert psd1 and psd2 and rk1 == 7 and rk2 == 7
+    require(psd1 and psd2 and rk1 == 7 and rk2 == 7, f"Expected PPT birank (7,7), got psd=({psd1},{psd2}), rk=({rk1},{rk2})")
 
     lam = sp.Symbol("lam")
     expected_cp = lam**9 * (lam - 6)**2 * (lam - 10)**4 * (lam - 12)
-    assert sp.factor(R64.charpoly(lam).as_expr()) == expected_cp
-    assert sp.factor(R64_TB.charpoly(lam).as_expr()) == expected_cp
-    print("[PASS 1a] R64 strictly PPT by pure-Fraction LDL^T: birank=(7,7), Tr=64,")
-    print("          isospectral (12/64, (10/64)^4, (6/64)^2, 0^9), strictly non-IPT.")
+    require(sp.factor(R64.charpoly(lam).as_expr()) == expected_cp, "Unexpected charpoly(R64)")
+    require(sp.factor(R64_TB.charpoly(lam).as_expr()) == expected_cp, "Unexpected charpoly(R64^{T_B})")
+    print("[PASS 1a] R64 certified PPT (non-IPT) by pure-Fraction LDL^T: birank=(7,7), Tr=64,")
+    print("          isospectral (12/64, (10/64)^4, (6/64)^2, 0^9).")
 
     # 1b. SN_C(rho_exact) = 2
     def ket(i):
@@ -359,18 +377,18 @@ def verify_theorem1():
         kron(a_m, b_p) - 3 * kron(b_p, a_m),
     ]
     for v in real_sr2 + cplx_sr2:
-        assert Matrix(4, 4, lambda i, j: v[4 * i + j]).rank() == 2
+        require(Matrix(4, 4, lambda i, j: v[4 * i + j]).rank() == 2, "Complex decomposition vector must have exact Schmidt rank 2")
     rec256 = (
         sum((12 * (v * v.H) for v in real_sr2), Matrix.zeros(16, 16))
         + sum((v * v.H for v in cplx_sr2), Matrix.zeros(16, 16))
     )
-    assert sp.simplify(rec256 - 4 * R64) == Matrix.zeros(16, 16)
+    require(sp.simplify(rec256 - 4 * R64) == Matrix.zeros(16, 16), "Complex SR=2 decomposition does not reconstruct 4*R64")
 
     R_re = Matrix(16, 16, lambda a, b: R64[(a // 4) * 4 + (b // 4), (a % 4) * 4 + (b % 4)])
     eigs_re = (R_re.T * R_re).eigenvals()
-    assert eigs_re == {256: 1, 64: 2, 36: 6, 16: 1, 0: 6}
+    require(eigs_re == {256: 1, 64: 2, 36: 6, 16: 1, 0: 6}, f"Unexpected realignment spectrum: {eigs_re}")
     realign_norm = sp.simplify(sum(spsqrt(ev) * mult for ev, mult in eigs_re.items()) / 64)
-    assert realign_norm == Rational(9, 8)
+    require(realign_norm == Rational(9, 8), f"Expected realignment norm 9/8, got {realign_norm}")
     print("[PASS 1b] Exact 8-vector Gaussian-integer SR=2 decomposition (0 error) AND")
     print("          exact realignment norm ||R(rho_exact)||_1 = 9/8 > 1 => SN_C = 2.")
 
@@ -382,19 +400,20 @@ def verify_theorem1():
         5 * kron(e[2], e[1]) - 3 * kron(e[1], e[2]) - 4 * kron(e[3], e[0]),
     ]
     for v in u_sr3:
-        assert Matrix(4, 4, lambda i, j: v[4 * i + j]).rank() == 3
+        require(Matrix(4, 4, lambda i, j: v[4 * i + j]).rank() == 3, "Real decomposition vector must have exact Schmidt rank 3")
     rec_r = (
         sum((3 * (v * v.T) for v in real_sr2), Matrix.zeros(16, 16))
         + Rational(1, 5) * sum((v * v.T for v in u_sr3), Matrix.zeros(16, 16))
     )
-    assert rec_r == R64
+    require(rec_r == R64, "Real SR<=3 decomposition does not reconstruct R64")
     print("[PASS 1c] Exact 8-vector real SR<=3 decomposition verified (0 error) => SN_R <= 3.")
 
     # 1d. Witness W_ex, W_tilde, explicit linear map Phi_{W_ex}, and indecomposability
+    require(W_ex == W_ex.T, "W_ex must be symmetric")
     W_tilde = W_ex + Rational(1, 3) * Matrix.eye(16)
     tr_Wex = (W_ex * R64).trace() / 64
     tr_Wtilde = (W_tilde * R64).trace() / 64
-    assert tr_Wex == Rational(-1, 2) and tr_Wtilde == Rational(-1, 6)
+    require(tr_Wex == Rational(-1, 2) and tr_Wtilde == Rational(-1, 6), f"Unexpected witness expectations: {tr_Wex}, {tr_Wtilde}")
 
     def phi_Wex(X):
         A, B, C, D = X[:2, :2], X[:2, 2:], X[2:, :2], X[2:, 2:]
@@ -410,7 +429,7 @@ def verify_theorem1():
             for a in range(4):
                 for b in range(4):
                     C_phi[4 * i + a, 4 * j + b] = blk[a, b]
-    assert C_phi == W_ex
+    require(C_phi == W_ex, "Choi matrix of Phi_{W_ex} does not match W_ex")
     print("[PASS 1d] Exact Choi map Phi_{W_ex} verified on all 16 basis elements;")
     print("          Tr(W_ex rho_exact) = -1/2, Tr(W_tilde rho_exact) = -1/6 < 0 (indecomposable).")
 
@@ -426,7 +445,7 @@ def verify_theorem1():
         + 4 * (B_g * C_g).trace()
         + 4 * (B_g.det() - C_g.det())
     )
-    assert sp.expand(Q_from_W - Q_block) == 0
+    require(sp.expand(Q_from_W - Q_block) == 0, "Block quadratic form identity Q(M) failed")
 
     # Exact SO(2) x SO(2) invariance via rational stereographic parametrization
     t1, t2 = sp.symbols("t1 t2", real=True)
@@ -441,16 +460,16 @@ def verify_theorem1():
         + 4 * (B_r * C_r).trace()
         + 4 * (B_r.det() - C_r.det())
     )
-    assert sp.simplify(Q_rot - Q_block) == 0
+    require(sp.simplify(Q_rot - Q_block) == 0, "SO(2) x SO(2) invariance of Q(M) failed")
 
     U2 = Matrix([[1, 1], [spI, -spI]]) / spsqrt(2)
     U4 = Matrix.diag(U2, U2)
-    assert sp.simplify(U4.H * U4 - Matrix.eye(4)) == Matrix.zeros(4, 4)
+    require(sp.simplify(U4.H * U4 - Matrix.eye(4)) == Matrix.zeros(4, 4), "U4 must be unitary")
     G_t = sp.simplify(U4.H * R_so * U4)
-    assert G_t.is_diagonal()
-    assert sp.simplify(G_t[0, 0] * G_t[1, 1] - 1) == 0
-    assert sp.simplify(G_t[2, 2] * G_t[3, 3] - 1) == 0
-    assert Matrix([[-2, 0], [-1, 1]]).det() == -2
+    require(G_t.is_diagonal(), "G_t must be diagonal in unitary block basis")
+    require(sp.simplify(G_t[0, 0] * G_t[1, 1] - 1) == 0, "First SO(2) phase pair product must equal 1")
+    require(sp.simplify(G_t[2, 2] * G_t[3, 3] - 1) == 0, "Second SO(2) phase pair product must equal 1")
+    require(Matrix([[-2, 0], [-1, 1]]).det() == -2, "Gauge-fixing exponent matrix determinant must equal -2")
 
     # Schur parametrization on {det(B) != 0}
     r1, s1, y, b, p, q = sp.symbols("r1 s1 y b p q", real=True)
@@ -468,16 +487,20 @@ def verify_theorem1():
     M_real_sub = sp.simplify(U4 * M_t_sub * U4.H)
     for i in range(4):
         for j in range(4):
-            assert sp.expand(sp.im(M_real_sub[i, j])) == 0
-    assert sp.simplify(
-        Matrix.vstack(Matrix.eye(2), X_t * adjB) * Matrix.hstack(A_t, B_t) - M_t_sub
-    ) == Matrix.zeros(4, 4)
+            require(sp.expand(sp.im(M_real_sub[i, j])) == 0, f"M_real_sub[{i},{j}] must be purely real")
+    require(
+        sp.simplify(Matrix.vstack(Matrix.eye(2), X_t * adjB) * Matrix.hstack(A_t, B_t) - M_t_sub)
+        == Matrix.zeros(4, 4),
+        "Rank-<=2 Schur factorization identity failed",
+    )
 
     u_w = (r1 - spI * s1) * b - y * (p - spI * q)
     v_w = (r1 - spI * s1) * (p + spI * q) - y * b
-    assert sp.simplify(
-        adjB * A_t - Matrix([[sp.conjugate(u_w), -v_w], [-sp.conjugate(v_w), u_w]])
-    ) == Matrix.zeros(2, 2)
+    require(
+        sp.simplify(adjB * A_t - Matrix([[sp.conjugate(u_w), -v_w], [-sp.conjugate(v_w), u_w]]))
+        == Matrix.zeros(2, 2),
+        "adj(B_t) * A_t identity failed",
+    )
 
     vr = sp.expand(sp.re(v_w))
     vi = sp.expand(sp.im(v_w))
@@ -496,7 +519,7 @@ def verify_theorem1():
         + 4 * (sp.re(B_t.det()) - sp.re(C_sub.det()))
     )
     m_sub_vec = Matrix(16, 1, lambda idx, _: sp.expand(M_real_sub[idx // 4, idx % 4]))
-    assert sp.expand((m_sub_vec.T * W_ex * m_sub_vec)[0, 0] - Q_0) == 0
+    require(sp.expand((m_sub_vec.T * W_ex * m_sub_vec)[0, 0] - Q_0) == 0, "Gauge-fixed Q_0 mismatch with W_ex")
 
     H0 = Matrix(4, 4, lambda i, j: Rational(1, 2) * sp.diff(Q_0, xvars[i], xvars[j]))
     g0 = Matrix(4, 1, lambda i, _: Rational(1, 2) * sp.diff(Q_0, xvars[i]).subs({xv: 0 for xv in xvars}))
@@ -509,7 +532,7 @@ def verify_theorem1():
     quad_sym = sp.expand(2 * frob2(C_sym) - 4 * sp.re(C_sym.det()) + 2 * frob2(D_sym) - sp.re(D_sym.trace()) ** 2)
     H0_sym = Matrix(4, 4, lambda i, j: Rational(1, 2) * sp.diff(quad_sym, xvars[i], xvars[j]))
     subs_uv = {ur_s: sp.expand(sp.re(u_w)), ui_s: sp.expand(sp.im(u_w)), vr_s: vr, vi_s: vi, Dv_s: D_val}
-    assert sp.simplify(H0_sym.subs(subs_uv) - H0) == Matrix.zeros(4, 4)
+    require(sp.simplify(H0_sym.subs(subs_uv) - H0) == Matrix.zeros(4, 4), "Symbolic Hessian H0_sym mismatch with H0")
 
     v2_s = vr_s**2 + vi_s**2
     u2_s = ur_s**2 + ui_s**2
@@ -521,7 +544,7 @@ def verify_theorem1():
         512 * Dv_s**4 * v2_s * Aden_s,
     ]
     for k, m_exp in enumerate(minors_exp, start=1):
-        assert sp.expand(H0_sym[:k, :k].det() - m_exp) == 0
+        require(sp.expand(H0_sym[:k, :k].det() - m_exp) == 0, f"Sylvester minor M_{k} of H_0 mismatch")
 
     adj_H0_sub = H0_sym.adjugate().subs(subs_uv)
     det_H0_sub = minors_exp[3].subs(subs_uv)
@@ -530,17 +553,19 @@ def verify_theorem1():
     LHS_exact = sp.expand(det_H0_sub * (f0 + Rational(1, 3) * frob2_AB) - gAg)
 
     P_target_expr, rem = sp.div(LHS_exact, sp.expand(Rational(1024, 3) * D_val**4), r1, s1, y, b, p, q, domain=QQ)
-    assert rem == 0
+    require(rem == 0, "Nonzero remainder dividing LHS_exact by (1024/3)*D_v^4")
     P_target_expr = sp.expand(P_target_expr)
     P_target_poly = sp.Poly(P_target_expr, r1, s1, y, b, p, q)
-    assert all(c.is_Integer for _, c in P_target_poly.terms())
+    require(all(c.is_Integer for _, c in P_target_poly.terms()), "P_target must have integer coefficients")
+    require(len(P_target_poly.terms()) == 242, f"Expected 242 terms in P_target, got {len(P_target_poly.terms())}")
 
     # Density witness (A = diag(1,-1), B = I_2 -> y=1, b=1, others=0)
-    assert (detB * v2).subs({r1: 0, s1: 0, y: 1, b: 1, p: 0, q: 0}) == 1
+    require((detB * v2).subs({r1: 0, s1: 0, y: 1, b: 1, p: 0, q: 0}) == 1, "Density witness det(B)*v_2 == 1 failed")
     print(f"[PASS 1e] Complete symbolic bridge verified (0 residual): derived P_target has {len(P_target_poly.terms())} integer terms,")
     print("          all 4 Sylvester minors of H_0 strictly > 0 on {det(B)!=0, v_2>0}, density witness det(B)*v_2 = 1.")
 
     # 1f. Verify all 8 SOS Gram blocks by pure-Fraction LDL^T and exact polynomial expansion
+    require(len(SOS_CERTIFICATE_BLOCKS) == 8, f"Expected 8 SOS blocks, got {len(SOS_CERTIFICATE_BLOCKS)}")
     local_syms = {"r1": r1, "s1": s1, "y": y, "b": b, "p": p, "q": q}
     sos_expr = sp.Integer(0)
     global_min_pivot = None
@@ -550,8 +575,9 @@ def verify_theorem1():
         sz = len(basis)
         total_basis += sz
         G_frac = [[Fraction(entry) for entry in row] for row in blk["G_rat"]]
+        require(len(G_frac) == sz and all(len(row) == sz for row in G_frac), f"SOS block {blk['name']} dimension mismatch")
         ok, rk, pivs = exact_fraction_ldlt_psd(G_frac)
-        assert ok and rk == sz, f"SOS block {blk['name']} failed exact Fraction PD check!"
+        require(ok and rk == sz, f"SOS block {blk['name']} failed exact Fraction PD check!")
         mp = min(pivs)
         if global_min_pivot is None or mp < global_min_pivot:
             global_min_pivot = mp
@@ -559,8 +585,9 @@ def verify_theorem1():
         p_vec = Matrix(basis)
         sos_expr += (p_vec.T * G_sym * p_vec)[0, 0]
 
-    assert sp.expand(sos_expr - P_target_expr) == 0
-    assert global_min_pivot > Fraction(69, 100)
+    require(total_basis == 44, f"Expected 44 SOS basis polynomials, got {total_basis}")
+    require(sp.expand(sos_expr - P_target_expr) == 0, "SOS expansion sum_k p_k^T G_k p_k != P_target")
+    require(global_min_pivot > Fraction(69, 100), f"Global min SOS pivot {global_min_pivot} not > 69/100")
     print(f"[PASS 1f] All 8 SOS Gram blocks ({total_basis} basis polynomials) certified strictly PD by pure-Fraction LDL^T")
     print(f"          (min pivot = {global_min_pivot.numerator}/{global_min_pivot.denominator} > 69/100)")
     print("          AND exact SymPy expansion sum_k p_k^T G_k p_k - P_target_derived == 0!")
@@ -569,11 +596,11 @@ def verify_theorem1():
     s2 = spsqrt(2)
     M_t_c = Matrix([[1, 0, 0, s2], [0, 1, -s2, 0], [0, -s2 / 2, 1, 0], [s2 / 2, 0, 0, 1]])
     M_c = sp.simplify(U4 * M_t_c * U4.H)
-    assert M_c.rank() == 2
+    require(M_c.rank() == 2, "Complex witness M_c must have exact rank 2")
     mc_vec = Matrix(16, 1, lambda idx, _: M_c[idx // 4, idx % 4])
     mc_n2 = sp.simplify((mc_vec.H * mc_vec)[0, 0])
-    assert sp.simplify((mc_vec.H * W_ex * mc_vec)[0, 0] / mc_n2) == Rational(-4, 3)
-    assert sp.simplify((mc_vec.H * W_tilde * mc_vec)[0, 0] / mc_n2) == Rational(-1, 1)
+    require(sp.simplify((mc_vec.H * W_ex * mc_vec)[0, 0] / mc_n2) == Rational(-4, 3), "Complex witness on W_ex must give -4/3")
+    require(sp.simplify((mc_vec.H * W_tilde * mc_vec)[0, 0] / mc_n2) == Rational(-1, 1), "Complex witness on W_tilde must give -1")
 
     # Breuer-Hall & Robertson maps on M_4(R) are NOT real 2-positive: M = diag(1,0,1,0)
     U_bh = Matrix([[0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 0, 1], [0, 0, -1, 0]])
@@ -593,10 +620,10 @@ def verify_theorem1():
                     C_bh[4 * i + a, 4 * j + b_i] = pb[a, b_i]
                     C_rob[4 * i + a, 4 * j + b_i] = pr[a, b_i]
     M_viol = Matrix.diag(1, 0, 1, 0)
-    assert M_viol.rank() == 2
+    require(M_viol.rank() == 2, "M_viol must have rank 2")
     mv = Matrix(16, 1, lambda idx, _: M_viol[idx // 4, idx % 4])
-    assert (mv.T * C_bh * mv)[0, 0] / (mv.T * mv)[0, 0] == Rational(-1, 1)
-    assert (mv.T * C_rob * mv)[0, 0] / (mv.T * mv)[0, 0] == Rational(-1, 2)
+    require((mv.T * C_bh * mv)[0, 0] / (mv.T * mv)[0, 0] == Rational(-1, 1), "Breuer-Hall witness must give -1")
+    require((mv.T * C_rob * mv)[0, 0] / (mv.T * mv)[0, 0] == Rational(-1, 2), "Robertson witness must give -1/2")
     print("[PASS 1g] Exact complex SR=2 witness achieves -4/3 on W_ex and -1 on W_tilde;")
     print("          Breuer-Hall (-1) and Robertson (-1/2) violated by real SR=2 state (|00>+|22>)/sqrt(2).")
     return R64
@@ -665,36 +692,38 @@ def verify_theorem2(R64):
         F_k, om_k = build_swap_and_omega(k)
         # Level-1: sigma = (1/k) rho x I_{k^2}
         sig1 = kron_AB_ApBp(rho2, Rational(1, k) * Matrix.eye(k * k), 2, 2, k)
-        assert apply_Lambda_sym(sig1, 2, 2, k) == rho2
-        assert partial_transpose_B_sym(sig1, 2 * k, 2 * k) == kron_AB_ApBp(
-            rho2_TB, Rational(1, k) * Matrix.eye(k * k), 2, 2, k
+        require(apply_Lambda_sym(sig1, 2, 2, k) == rho2, f"Level-1 Lambda contraction failed for k={k}")
+        require(
+            partial_transpose_B_sym(sig1, 2 * k, 2 * k)
+            == kron_AB_ApBp(rho2_TB, Rational(1, k) * Matrix.eye(k * k), 2, 2, k),
+            f"Level-1 partial transpose identity failed for k={k}",
         )
         # Real degree-4 biquadratic SOS IPT extension:
         #   A_k = I_{k^2} - (1/k) F_k  >= 0  (eigenvalues 1 +- 1/k >= 1/2 > 0)
         #   A_k^{T_{B'}} = I_{k^2} - (1/k) |Omega_k><Omega_k|  >= 0  (eigenvalues 0, 1)
         A_k = Matrix.eye(k * k) - Rational(1, k) * F_k
         A_k_pt = partial_transpose_B_sym(A_k, k, k)
-        assert A_k_pt == Matrix.eye(k * k) - Rational(1, k) * (om_k * om_k.T)
+        require(A_k_pt == Matrix.eye(k * k) - Rational(1, k) * (om_k * om_k.T), f"A_k^{{T_B'}} identity failed for k={k}")
         ok_A, _, _ = exact_fraction_ldlt_psd(to_fraction_matrix(A_k))
         ok_Apt, _, _ = exact_fraction_ldlt_psd(to_fraction_matrix(A_k_pt))
-        assert ok_A and ok_Apt
-        assert (om_k.T * A_k * om_k)[0, 0] == k - 1
-        assert (om_k.T * A_k_pt * om_k)[0, 0] == 0
+        require(ok_A and ok_Apt, f"A_k or A_k^{{T_B'}} failed PSD check for k={k}")
+        require((om_k.T * A_k * om_k)[0, 0] == k - 1, f"<Omega_k|A_k|Omega_k> != k-1 for k={k}")
+        require((om_k.T * A_k_pt * om_k)[0, 0] == 0, f"<Omega_k|A_k^{{T_B'}}|Omega_k> != 0 for k={k}")
 
         sig_ipt = Rational(1, k - 1) * (
             kron_AB_ApBp(rho2, A_k, 2, 2, k) + kron_AB_ApBp(rho2_TB, A_k_pt, 2, 2, k)
         )
-        assert partial_transpose_B_sym(sig_ipt, 2 * k, 2 * k) == sig_ipt  # EXACT IPT!
-        assert apply_Lambda_sym(sig_ipt, 2, 2, k) == rho2
+        require(partial_transpose_B_sym(sig_ipt, 2 * k, 2 * k) == sig_ipt, f"sig_ipt failed exact IPT check for k={k}")
+        require(apply_Lambda_sym(sig_ipt, 2, 2, k) == rho2, f"sig_ipt failed Lambda contraction for k={k}")
     print("[PASS 2a] Level-1 PPT collapse (sigma = (1/k) rho x I) verified symbolically for k=2, 3.")
 
     # 2b. Real degree-4 biquadratic SOS: k=1 counterexample + explicit non-IPT 4x4 rho_exact IPT extension at k=2
     sig_y_kron = Matrix([[0, 0, 0, -1], [0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]])
-    assert partial_transpose_B_sym(sig_y_kron, 2, 2) == -sig_y_kron
+    require(partial_transpose_B_sym(sig_y_kron, 2, 2) == -sig_y_kron, "sigma_y x sigma_y must be anti-IPT")
     rho_cfr = Rational(1, 4) * (Matrix.eye(4) - sig_y_kron)
     ok_c1, _, _ = exact_fraction_ldlt_psd(to_fraction_matrix(rho_cfr))
     ok_c2, _, _ = exact_fraction_ldlt_psd(to_fraction_matrix(partial_transpose_B_sym(rho_cfr, 2, 2)))
-    assert ok_c1 and ok_c2 and (sig_y_kron * rho_cfr).trace() == -1
+    require(ok_c1 and ok_c2 and (sig_y_kron * rho_cfr).trace() == -1, "k=1 two-rebit counterexample failed")
 
     # Verify IPT extension explicitly on 4x4 non-IPT state rho_exact = (1/64) R64 at k = 2 (64x64 exact Fraction LDL^T!)
     F_2, om_2 = build_swap_and_omega(2)
@@ -702,10 +731,10 @@ def verify_theorem2(R64):
     A_2_pt = partial_transpose_B_sym(A_2, 2, 2)
     R64_TB = partial_transpose_B_sym(R64, 4, 4)
     sig_64 = kron_AB_ApBp(R64, A_2, 4, 4, 2) + kron_AB_ApBp(R64_TB, A_2_pt, 4, 4, 2)
-    assert partial_transpose_B_sym(sig_64, 8, 8) == sig_64  # exact IPT
-    assert apply_Lambda_sym(sig_64, 4, 4, 2) == R64
+    require(partial_transpose_B_sym(sig_64, 8, 8) == sig_64, "64x64 extension failed exact IPT check")
+    require(apply_Lambda_sym(sig_64, 4, 4, 2) == R64, "64x64 extension failed Lambda contraction")
     ok_64, rk_64, _ = exact_fraction_ldlt_psd(to_fraction_matrix(sig_64))
-    assert ok_64
+    require(ok_64, "64x64 extension failed exact Fraction PSD check")
     print(f"[PASS 2b] Real degree-4 biquadratic SOS: k=1 counterexample (sigma_y x sigma_y, Tr=-1) AND")
     print(f"          k>=2 exact IPT extension verified (symbolic k=2,3 + explicit 64x64 non-IPT rho_exact, PSD rank={rk_64}).")
 
@@ -756,7 +785,7 @@ def verify_theorem2(R64):
     # Verify exact orthonormality of the 8 CG basis states
     CG_cols = j32 + j12_S + j12_A
     CG_mat = Matrix.hstack(*CG_cols)
-    assert sp.simplify(CG_mat.H * CG_mat - Matrix.eye(8)) == Matrix.zeros(8, 8)
+    require(sp.simplify(CG_mat.H * CG_mat - Matrix.eye(8)) == Matrix.zeros(8, 8), "CG basis is not orthonormal")
 
     P32 = sum((v * v.H for v in j32), Matrix.zeros(8, 8))
     P12_SS = sum((v * v.H for v in j12_S), Matrix.zeros(8, 8))
@@ -773,7 +802,7 @@ def verify_theorem2(R64):
         return sp.simplify(tot)
 
     weights = [omega_weight(P) for P in (P32, P12_SS, P12_SA, P12_AS, P12_AA)]
-    assert weights == [0, 3, s3, s3, 1]
+    require(weights == [0, 3, s3, s3, 1], f"Unexpected CG contraction weights: {weights}")
 
     def pt_Bp(M):
         R = Matrix.zeros(8, 8)
@@ -789,7 +818,7 @@ def verify_theorem2(R64):
     j12_S_pt = [I4_YT * v for v in j12_S]
     j12_A_pt = [I4_YT * v for v in j12_A]
     CG_pt = Matrix.hstack(*(j32_pt + j12_S_pt + j12_A_pt))
-    assert sp.simplify(CG_pt.H * CG_pt - Matrix.eye(8)) == Matrix.zeros(8, 8)
+    require(sp.simplify(CG_pt.H * CG_pt - Matrix.eye(8)) == Matrix.zeros(8, 8), "Conjugated CG basis is not orthonormal")
 
     # Verify exact T_{B'} transformation on all 5 intertwiners (not just first weight!)
     P32_pt = sum((v * v.H for v in j32_pt), Matrix.zeros(8, 8))
@@ -798,15 +827,15 @@ def verify_theorem2(R64):
     P12_AS_pt = P12_SA_pt.H
     P12_AA_pt = sum((v * v.H for v in j12_A_pt), Matrix.zeros(8, 8))
 
-    assert sp.simplify(pt_Bp(P32) - (Rational(1, 3) * P32_pt + Rational(4, 3) * P12_SS_pt)) == Matrix.zeros(8, 8)
-    assert sp.simplify(pt_Bp(P12_SS) - (Rational(2, 3) * P32_pt - Rational(1, 3) * P12_SS_pt)) == Matrix.zeros(8, 8)
-    assert sp.simplify(pt_Bp(P12_SA) - (-P12_SA_pt)) == Matrix.zeros(8, 8)
-    assert sp.simplify(pt_Bp(P12_AS) - (-P12_AS_pt)) == Matrix.zeros(8, 8)
-    assert sp.simplify(pt_Bp(P12_AA) - P12_AA_pt) == Matrix.zeros(8, 8)
+    require(sp.simplify(pt_Bp(P32) - (Rational(1, 3) * P32_pt + Rational(4, 3) * P12_SS_pt)) == Matrix.zeros(8, 8), "T_{B'}(P32) identity failed")
+    require(sp.simplify(pt_Bp(P12_SS) - (Rational(2, 3) * P32_pt - Rational(1, 3) * P12_SS_pt)) == Matrix.zeros(8, 8), "T_{B'}(P12_SS) identity failed")
+    require(sp.simplify(pt_Bp(P12_SA) - (-P12_SA_pt)) == Matrix.zeros(8, 8), "T_{B'}(P12_SA) identity failed")
+    require(sp.simplify(pt_Bp(P12_AS) - (-P12_AS_pt)) == Matrix.zeros(8, 8), "T_{B'}(P12_AS) identity failed")
+    require(sp.simplify(pt_Bp(P12_AA) - P12_AA_pt) == Matrix.zeros(8, 8), "T_{B'}(P12_AA) identity failed")
 
     # Therefore setting X_32 = X_{12,SS} yields:
     #   pt_Bp(P32 + P12_SS) == P32_pt + P12_SS_pt  (exact identity!)
-    assert sp.simplify(pt_Bp(P32 + P12_SS) - (P32_pt + P12_SS_pt)) == Matrix.zeros(8, 8)
+    require(sp.simplify(pt_Bp(P32 + P12_SS) - (P32_pt + P12_SS_pt)) == Matrix.zeros(8, 8), "T_{B'}(P32 + P12_SS) invariance failed")
 
     # Verify explicit feasible construction on symbolic 2x2 matrix rho2 (exact symbolic identity!)
     dA, dB = 2, 2
@@ -819,7 +848,7 @@ def verify_theorem2(R64):
     S_A = Matrix.hstack(*sym_cols)  # 4 x 3
     A_A = Matrix.hstack(*asym_cols)  # 4 x 1
     U_A = Matrix.hstack(S_A, A_A)  # 4 x 4 orthogonal
-    assert sp.simplify(U_A.T * U_A - Matrix.eye(4)) == Matrix.zeros(4, 4)
+    require(sp.simplify(U_A.T * U_A - Matrix.eye(4)) == Matrix.zeros(4, 4), "U_A must be orthogonal")
 
     P_Sym = S_A * S_A.T
     P_Asym = A_A * A_A.T
@@ -857,22 +886,25 @@ def verify_theorem2(R64):
                     for a2 in range(dA):
                         tot += M_rec[(a1 * dA + a2) * dB + b, (a1p * dA + a2) * dB + bp]
                     rho_out[a1 * dB + b, a1p * dB + bp] = sp.simplify(tot)
-    assert sp.simplify(rho_out - rho2) == Matrix.zeros(4, 4)
+    require(sp.simplify(rho_out - rho2) == Matrix.zeros(4, 4), "Level-2 contraction did not recover rho2")
 
     # Check partial-transpose block relation Y12 = diag(I, -I) X12^{T_B} diag(I, -I) commutes with K_inv and U_A:
     rho_A1A2B_TB = partial_transpose_B_sym(rho_A1A2B, dA * dA, dB)
     X12_TB = partial_transpose_B_sym(X12, dA * dA, dB)
-    assert sp.simplify(X12_TB - U_A_B.T * K_inv_B * rho_A1A2B_TB * K_inv_B * U_A_B) == Matrix.zeros(8, 8)
+    require(
+        sp.simplify(X12_TB - U_A_B.T * K_inv_B * rho_A1A2B_TB * K_inv_B * U_A_B) == Matrix.zeros(8, 8),
+        "Level-2 partial-transpose commutation identity failed",
+    )
     print("[PASS 2c] Level-2 (T_{BB'}-only) collapse at k=2 verified by exact SymPy U(2) CG algebra:")
     print("          weights = (0, 3, sqrt(3), sqrt(3), 1), exact T_{B'} spin transform, and")
     print("          exact symbolic contraction Lambda(Tr_{(AA')_2}(tau)) == rho_{AB} (0 error).")
 
 
 # =============================================================================
-# PROPOSITION 3 VERIFICATION (Gr(2,4) Plucker Dimension & Homogeneity Identities)
+# PROPOSITION 3 VERIFICATION (Gr(2,4) Plucker Dimension, Homogeneity & Examples)
 # =============================================================================
 
-def verify_proposition3():
+def verify_proposition3(R64):
     print("\n===========================================================================")
     print("  PROPOSITION 3: HOLOMORPHIC Gr(2,4) PLUCKER DIMENSION & HOMOGENEITY CHECKS")
     print("===========================================================================")
@@ -884,30 +916,60 @@ def verify_proposition3():
         from math import comb
         return comb(d + 5, 5) - (comb(d + 3, 5) if d >= 2 else 0)
 
-    assert dim_H0_Gr24(4) == 105
-    assert dim_H0_Gr24(5) == 196
+    require(dim_H0_Gr24(4) == 105, "Expected dim H^0(Gr(2,4), O(4)) == 105")
+    require(dim_H0_Gr24(5) == 196, "Expected dim H^0(Gr(2,4), O(5)) == 196")
     # Verify explicitly by enumerating all degree-4 and degree-5 monomials not divisible by p01*p23
     from itertools import combinations_with_replacement
     nf4 = [m for m in combinations_with_replacement(range(6), 4) if not (0 in m and 5 in m)]
     nf5 = [m for m in combinations_with_replacement(range(6), 5) if not (0 in m and 5 in m)]
-    assert len(nf4) == 105 and len(nf5) == 196
+    require(len(nf4) == 105 and len(nf5) == 196, f"Normal-form counts mismatch: {len(nf4)}, {len(nf5)}")
 
     # 3b. Verify exact GL(2) transformation det(M((n,v)G)) == (det G)^4 * det(M(n,v)) via block Kronecker identity:
     g00, g01, g10, g11 = sp.symbols("g00 g01 g10 g11")
     G2 = Matrix([[g00, g01], [g10, g11]])
     G8 = sp.kronecker_product(G2, Matrix.eye(4))
-    assert sp.factor(G8.det()) == (g00 * g11 - g01 * g10) ** 4
+    require(sp.factor(G8.det()) == (g00 * g11 - g01 * g10) ** 4, "GL(2) Kronecker determinant identity failed")
+
+    # 3c. Exact Section 5 examples:
+    #   (i) Symmetric exception rho_exact: n=|0>, v=|1>, b=-|1>, c1=c2=|0> => |00> - |11> in V_1 cap V_2
+    R64_TB = partial_transpose_B_sym(R64, 4, 4)
+    e = [Matrix([1 if i == k else 0 for i in range(4)]) for k in range(4)]
+    psi_exc = sp.kronecker_product(e[0], e[0]) - sp.kronecker_product(e[1], e[1])
+    ker1 = R64.nullspace()
+    ker2 = R64_TB.nullspace()
+    require(len(ker1) == 9 and len(ker2) == 9, "Expected birank (7,7) nullspaces of dimension 9")
+    K1 = Matrix.vstack(*[k.T for k in ker1])
+    K2 = Matrix.vstack(*[k.T for k in ker2])
+    require(K1 * psi_exc == Matrix.zeros(9, 1) and K2 * psi_exc == Matrix.zeros(9, 1), "|00>-|11> must lie in V_1 cap V_2")
+    M1_exc = Matrix.hstack(K1 * sp.kronecker_product(e[0], Matrix.eye(4)), K1 * sp.kronecker_product(e[1], Matrix.eye(4)))
+    M2_exc = Matrix.hstack(K2 * sp.kronecker_product(e[0], Matrix.eye(4)), K2 * sp.kronecker_product(e[1], Matrix.eye(4)))
+    require(M1_exc.rank() <= 7 and M2_exc.rank() <= 7, "Expected rank(M_i(|0>,|1>)) <= 7 on rho_exact")
+
+    #   (ii) Special-subspace codimension drop: 6-dim V_1 containing |0> x C^4 has K_spec(|0> x I_4) = 0,
+    #        so rank M_spec(|0>, v) <= 4 <= 7 for every v in C^4 (Schubert plane of codimension 2 < 9 - 6 = 3).
+    V1_spec_cols = [sp.kronecker_product(e[0], e[j]) for j in range(4)] + [
+        sp.kronecker_product(e[1], e[0]),
+        sp.kronecker_product(e[2], e[0]),
+    ]
+    V1_spec = Matrix.hstack(*V1_spec_cols)
+    require(V1_spec.rank() == 6, "Special subspace V1_spec must have dimension 6")
+    K_spec = Matrix.vstack(*[k.T for k in V1_spec.T.nullspace()])
+    require(K_spec.rows == 10, "Expected 10-dimensional orthogonal complement for V1_spec")
+    require(K_spec * sp.kronecker_product(e[0], Matrix.eye(4)) == Matrix.zeros(10, 4), "K_spec(|0> x I_4) must vanish identically")
 
     print("[PASS 3a] Exact Grassmannian Hilbert function verified: dim H^0(Gr(2,4), O(4)) = 105,")
     print("          dim H^0(Gr(2,4), O(5)) = 196 (normal forms mod Plucker quadric).")
     print("[PASS 3b] Exact GL(2) Plucker homogeneity identity det(G x I_4) = (det G)^4 verified.")
+    print("[PASS 3c] Exact Section 5 examples verified: rho_exact admissible product vector |00>-|11> in V_1 cap V_2,")
+    print("          and 6-dim V_1 supset |0> x C^4 codimension-drop witness (K_spec(|0> x I_4) == 0).")
+    print("          (Note: floating-point numerical diagnostics in Remark 3(2)-(3) are not replayed here.)")
 
 
 def main():
     t0 = time.time()
     R64 = verify_theorem1()
     verify_theorem2(R64)
-    verify_proposition3()
+    verify_proposition3(R64)
     print("\n===========================================================================")
     print(f"  ALL ZERO-FLOAT EXACT VERIFICATIONS PASSED (elapsed: {time.time() - t0:.2f}s)")
     print("===========================================================================")

@@ -11,7 +11,7 @@ Standalone preprint, exact rational certificates, and zero-float Python/SymPy ve
 Note: The complex open problems $M_{\mathrm{PPT}}^{\mathbb{C}}(4,4)\in\{2,3\}$ (following Lee's upper bound $M_{\mathrm{PPT}}^{\mathbb{C}}(4,4)\le 3$ in `arXiv:2612.11228v2`, where attainability of $3$ over $\mathbb{C}$ remains open) and $M_{\mathrm{PPT}}^{\mathbb{C}}(3,4)\in\{2,3\}$ remain open. This package establishes two unconditional exact theorems and one algebraic-geometric obstruction criterion:
 
 1. **Theorem 1 — Real-vs-Complex PPT Schmidt-Number Separation on $\mathbb{R}^4\otimes\mathbb{R}^4$:**
-   - Constructs an explicit integer-scaled, isospectral, strictly non-IPT birank-$(7,7)$ real PPT state $\rho_{\mathrm{exact}} = \frac{1}{64} R_{64}$ satisfying
+   - Constructs an explicit integer-scaled, isospectral, non-IPT birank-$(7,7)$ real PPT state $\rho_{\mathrm{exact}} = \frac{1}{64} R_{64}$ satisfying
      $$\mathrm{SN}_{\mathbb{C}}(\rho_{\mathrm{exact}}) = 2 < 3 = \mathrm{SN}_{\mathbb{R}}(\rho_{\mathrm{exact}}),$$
      establishing $M_{\mathrm{PPT}}^{\mathbb{R}}(4,4) \ge 3$ (matching the value $3$ of Lee's complex upper bound over $\mathbb{R}$, while whether $3$ is attained over $\mathbb{C}$ remains open).
    - Certifies $\mathrm{SN}_{\mathbb{C}}(\rho_{\mathrm{exact}}) = 2$ via an exact 8-vector Gaussian-integer Schmidt-rank-$2$ decomposition and exact realignment trace norm $\|\mathcal{R}(\rho_{\mathrm{exact}})\|_1 = \frac{9}{8} > 1$.
@@ -25,23 +25,24 @@ Note: The complex open problems $M_{\mathrm{PPT}}^{\mathbb{C}}(4,4)\in\{2,3\}$ (
    - **Level-2 ($T_{BB'}$-only) collapse at $k=2$:** Collapses unconditionally on all complex PPT states in arbitrary dimensions $(d_A,d_B)$ via an exact $U(2)$ Clebsch--Gordan construction with contraction weights $(0, 3, \sqrt{3}, \sqrt{3}, 1)$ and $X_{3/2} = X_{1/2,SS}$.
 
 3. **Proposition 3 and Conjecture 4 — Rank-$3$ Local-Projection Obstruction Framework:**
-   - Proves the exact real codimension count $48 - 2(r+s) > 16$ ($r+s\le 15$) on $\mathrm{Gr}(r,16)\times\mathrm{Gr}(s,16)$, the holomorphic reduction to $Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)\subset\mathrm{Gr}(2,4)$ ($r+s\le 13$), and the finite-dimensional degree-$5$ Pl\"ucker full-rank-$196$ criterion at birank $(6,6)$.
-   - Clearly frames transversality on the coupled PPT birank-$(r,s)$ subvariety $\mathcal{V}_{\mathrm{PPT}}(r,s)$ as an open conjecture (Conjecture 4) alongside corroborating numerical evidence and symmetric exceptions.
+   - Proves the expected real codimension count $48 - 2(r+s) > 16$ ($r+s\le 15$) on $\mathrm{Gr}(r,16)\times\mathrm{Gr}(s,16)$, the holomorphic reduction to determinantal loci $Z_1^{(A)}(\rho)\cap Z_2^{(A)}(\rho)\subset\mathrm{Gr}(2,4)$ of expected complex codimensions $9-r$ and $9-s$ ($r+s\le 13$), and the finite-dimensional degree-$5$ Pl\"ucker full-rank-$196$ criterion at birank $(6,6)$.
+   - Clearly frames transversality on the coupled PPT birank-$(r,s)$ subvariety $\mathcal{V}_{\mathrm{PPT}}(r,s)$ as an open conjecture (Conjecture 4) alongside corroborating numerical evidence and exact symmetric exceptions.
 
 ## Quick Start (Zero-Float Exact Verification)
 
-Requires Python 3 and `sympy` (no `numpy`, `scipy`, or numerical SDP solvers are used anywhere in verification):
+Requires Python 3 and `sympy` (no `numpy`, `scipy`, or numerical SDP solvers are used anywhere in verification; all checks use unconditional runtime guards with zero `assert` statements so `-I` and `-O` behave identically):
 
 ```bash
 sha256sum -c SHA256SUMS.txt
 python3 -I verify_all.py
+python3 -O verify_all.py
 ```
 
-Expected runtime: **~11 seconds** on a single CPU core, verifying Theorems 1--2 and Proposition 3 end-to-end with zero floating-point operations.
+Expected runtime: **~11 seconds** per run on a single CPU core, verifying Theorems 1--2 and the exact symbolic/combinatorial parts of Section 5 (Hilbert-function dimensions $105, 196$, $\mathrm{GL}(2,\mathbb{C})$ Pl\"ucker homogeneity, the explicit exact admissible product vector on $\rho_{\mathrm{exact}}$, and the coordinate-subspace codimension-drop witness) with zero floating-point operations. Exploratory floating-point diagnostics in Remark 3(2)--(3) and Section 6(1) are not replayed by `verify_all.py`.
 
 ## Package Layout
 
-- `paper/main.tex`, `paper/main.pdf` — self-contained LaTeX preprint and compiled 14-page A4 PDF.
+- `paper/main.tex`, `paper/main.pdf` — self-contained LaTeX preprint and compiled 15-page A4 PDF.
 - `verify_all.py` — self-contained zero-float exact rational and symbolic verifier (including the embedded 8-block double-facial rational SOS certificate).
 - `SHA256SUMS.txt` — SHA-256 integrity manifest.
 - `CITATION.cff`, `.zenodo.json` — citation and Zenodo archive metadata.
